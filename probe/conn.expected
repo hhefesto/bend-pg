@@ -1,0 +1,27 @@
+postgres://directo@127.0.0.1:5491/directo
+  bare: postgres://directo@127.0.0.1:5491/directo
+  line: (no line)
+postgres://directo:s3cret@localhost:5432/directo
+  bare: postgres://directo@localhost:5432/directo
+  line: *:*:*:directo:s3cret
+postgresql://us%3Aer:p%40ss%3Aw%5Cd%25@db.example:5432/directo?sslmode=require
+  bare: postgresql://us%3Aer@db.example:5432/directo?sslmode=require
+  line: *:*:*:us\:er:p@ss\:w\\d%
+postgres://directo:pa@ss@localhost/directo
+  bare: postgres://directo@localhost/directo
+  line: *:*:*:directo:pa@ss
+postgres://directo:%zz%4@localhost/directo
+  bare: postgres://directo@localhost/directo
+  line: *:*:*:directo:%zz%4
+postgres://directo:clave%C3%B1@h
+  bare: postgres://directo@h
+  line: *:*:*:directo:claveñ
+postgres://:onlypw@h/db
+  bare: postgres://h/db
+  line: *:*:*:*:onlypw
+postgres://localhost/directo
+  bare: postgres://localhost/directo
+  line: (no line)
+host=localhost dbname=directo password=x
+  bare: host=localhost dbname=directo password=x
+  line: (no line)

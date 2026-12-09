@@ -1,0 +1,11 @@
+--- a/Pg.bend	2026-12-09 12:33:07.532439822 -0600
++++ b/Pg.bend	2026-12-09 12:33:07.536563154 -0600
+@@ -164,7 +164,7 @@
+     case Nil{}:
+       ""
+     case Con{s, t}:
+-      String.append(s, String.append("\n\\g\n", pg.raw.text(t)))
++      String.append(pg.raw.text(t), String.append(s, "\n\\g\n"))
+ 
+ # statements sent as they are written (no variables)
+ def pg.raw(ss: List<&2, String>) -> pg.Script:

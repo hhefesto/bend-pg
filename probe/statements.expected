@@ -1,0 +1,13 @@
+--
+BEGIN
+--
+CREATE TABLE t ( a text ,  b int )
+--
+INSERT INTO t VALUES (';', 1), ('$1', 2), (E'\\', 3)
+--
+SELECT count(*)
+  FROM t
+--
+SELECT 'x;y' AS "semi;colon"
+--
+COMMIT

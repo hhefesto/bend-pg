@@ -1,0 +1,11 @@
+--- a/Pg.bend	2026-12-09 12:33:07.487777383 -0600
++++ b/Pg.bend	2026-12-09 12:33:07.489562846 -0600
+@@ -168,7 +168,7 @@
+ 
+ # statements sent as they are written (no variables)
+ def pg.raw(ss: List<&2, String>) -> pg.Script:
+-  pg.Script{pg.raw.text(ss), []}
++  pg.Script{pg.raw.text(ss), ["-v"]}
+ 
+ # What a script answers
+ # ---------------------

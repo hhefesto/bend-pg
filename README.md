@@ -1,0 +1,67 @@
+# pg: PostgreSQL through psql (postgresql-simple)
+
+**What it means.** A query (`pg.Q{sql, args}`) is SQL with placeholders
+`$1..$n` and its arguments, each a text or NULL; a script is queries run one
+after another by one psql, in one transaction when it says so (psql's
+`--single-transaction`: a failure anywhere rolls all of it back). What a
+script answers is the text its queries printed (psql's unaligned,
+tuples-only output); the queries make it one JSON value, read back with
+bend-json (`pg.run`, `pg.one`, `pg.rows`, `pg.col`, `pg.text`, ...).
+
+The arguments never enter the SQL's text: each is a psql variable (`-v
+vK=text`) and the SQL names it `:'vK'`, which psql writes as a quoted
+literal (PQescapeLiteral); a NULL is the word NULL. So a value cannot be
+read as SQL.
+
+**Statements as written** (`pg.raw`): a script whose statements reach the
+server byte for byte, each followed by psql's `\g` (a `;` would be sent
+too): for SQL whose very text matters, as a schema one backend must create
+as another did, statement for statement, as PostgreSQL's log shows them.
+Nothing is substituted and no variables are given.
+
+`Conn.bend` (`cn.`): DATABASE_URL's parts; `cn.bare(u)` is the URL with no
+password, `cn.line(u)` the passfile's line for it (`*:*:*:user:password`,
+percent-decoded, `:` and `\` escaped), so a program can put the password in
+PGPASSFILE and keep it off psql's command line. `Int.bend` (`in.`): a 64-bit
+integer as servant and aeson read one (an id in a path), held as its digits,
+since a Bend Nat past 2^48-1 stops the program.
+
+**Laws** (`PROPOSED.bend`, proved in `PROOF.bend`; `bend PROOF.bend
+--verdict`: ALL PROOFS CHECK): `raw_append` (the text of two lists of
+statements is the first's, then the second's: none is lost, doubled or
+moved), `raw_nil`, `raw_vars` (no variables), `raw_values` (a `;` inside a
+literal, a `$1`, a backslash and a line break, each as it is),
+`subst_values` (arguments as variables, NULL as NULL, `$x` left, a
+placeholder past the arguments NULL). Mutants (`./mutants.sh`, each
+caught): raw-ends-with-semicolon, raw-drops-the-rest, raw-has-a-variable,
+raw-in-reverse, subst-quotes-in-text.
+
+**Checked.** `probe/statements.sh` on a throwaway PostgreSQL with
+`log_statement = 'all'`: the statements `pg.raw` sent are, in the server's
+log, the texts given, byte for byte (`probe/statements.expected`), and
+queries with a quote, a NULL and a `;` read back (`probe/statements.out`).
+`probe/Conn.bend` (sample URLs, `probe/conn.expected`), `probe/Int.bend`
+(the Haskell backend's answers to path pieces).
+
+Outside Bend: `psql` (every query), as a program run by `Process.run`.
+
+## This repository
+
+Written for directo's Bend backend (the store's Servant backend ported to
+Bend) and used by docxty's: `Pg.bend`, `Conn.bend` and `Int.bend` were
+copies in both, made a library of their own (12-09). The libraries it is
+written with: [bend-json](https://github.com/hhefesto/bend-json),
+[bend-text](https://github.com/hhefesto/bend-text),
+[bend-wire](https://github.com/hhefesto/bend-wire).
+
+**Using it.** Bend imports by path: clone this repository as `bend-pg/`
+beside your code, with the ones it imports beside it (`bend-json/`,
+`bend-text/`, `bend-wire/`), and import it: `import ../bend-pg/Pg.bend as P`.
+In a Nix build, copy the flake's source (or its `packages.default`) there.
+
+**Checks** (`nix flake check`, with the pinned Bend 2.0.39):
+`bend PROOF.bend --verdict`; `./mutants.sh`; the probes above (the
+statements one on its own PostgreSQL); `bend FILE.bend --check-only` on
+each module.
+
+**License**: MIT (`LICENSE`).

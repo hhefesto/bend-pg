@@ -1,0 +1,8 @@
+status 0 3
+x;y
+
+ok ["it's; DROP TABLE t --",null,42,"it's; DROP TABLE t --!",3]
+FAIL ERROR:  column "nope" does not exist
+LIN
+ok [[";",1],["$1",2],["\\",3]]
+2026-07-09T18:04:05.1234Z 2026-07-09T18:04:05Z 2026-07-09T18:04:05.000001Z

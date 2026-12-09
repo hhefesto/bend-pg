@@ -1,0 +1,11 @@
+--- a/Pg.bend	2026-12-09 12:33:07.509270956 -0600
++++ b/Pg.bend	2026-12-09 12:33:07.511562991 -0600
+@@ -65,7 +65,7 @@
+     case None{}:
+       "NULL"
+     case Some{s}:
+-      ":'v" ++ Nat.show(k) ++ "'"
++      "'v" ++ Nat.show(k) ++ "'"
+ 
+ # the digits that follow a "$", and what is after them
+ def pg.num.at(d: Bool, +c: U32, rest: String, +n: Nat, more: Nat -> String & Nat) -> String & Nat:
