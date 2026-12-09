@@ -1,0 +1,11 @@
+--- a/Pg.bend	2026-12-09 12:56:44.069427277 -0600
++++ b/Pg.bend	2026-12-09 12:56:44.071159700 -0600
+@@ -197,7 +197,7 @@
+ 
+ # what follows a query whose value is echoed
+ def pg.echo.end() -> String:
+-  " \\gset pg_\n\\if :{?pg_r}\n\\echo -n :pg_r\n\\endif\n"
++  " \\gset pg_\n\\if :{?pg_r}\n\\echo :pg_r\n\\endif\n"
+ 
+ def pg.echo.onto(s: pg.Script, q: pg.Q, +off: Nat) -> pg.Script:
+   match s q:

@@ -19,6 +19,19 @@ too): for SQL whose very text matters, as a schema one backend must create
 as another did, statement for statement, as PostgreSQL's log shows them.
 Nothing is substituted and no variables are given.
 
+**One value, printed as it is** (`pg.echo`, `pg.value`): psql ends each row
+it prints with a newline, which a program that sends what psql printed on
+as it is (an HTTP body PostgreSQL wrote) would have to cut, a pass over all
+of it. A query whose answer is one value (one row, its one column named
+`r`) is echoed instead: psql keeps the row (`\gset`) and prints it with no
+newline after it (`\echo -n`); psql writes a variable's value into a
+backslash command as it is, not read again (quotes, backslashes, `:v1`,
+`\g`, a backquote come out as they went in). A NULL value prints nothing;
+none or more than one row is psql's error. `pg.value(cfg, one, qs, q)`
+runs the queries `qs`, then `q`, and answers `q`'s value (or psql's
+complaint). docxty's backend sends a 1.8 MB patient list this way: cutting
+the newline in Bend cost it 100 ms of 190.
+
 `Conn.bend` (`cn.`): DATABASE_URL's parts; `cn.bare(u)` is the URL with no
 password, `cn.line(u)` the passfile's line for it (`*:*:*:user:password`,
 percent-decoded, `:` and `\` escaped), so a program can put the password in
@@ -32,14 +45,21 @@ statements is the first's, then the second's: none is lost, doubled or
 moved), `raw_nil`, `raw_vars` (no variables), `raw_values` (a `;` inside a
 literal, a `$1`, a backslash and a line break, each as it is),
 `subst_values` (arguments as variables, NULL as NULL, `$x` left, a
-placeholder past the arguments NULL). Mutants (`./mutants.sh`, each
-caught): raw-ends-with-semicolon, raw-drops-the-rest, raw-has-a-variable,
-raw-in-reverse, subst-quotes-in-text.
+placeholder past the arguments NULL), `echo_values` (the queries before as
+`pg.script` writes them, the echoed one's arguments numbered after theirs,
+then `\gset` and `\echo -n`, skipped for NULL), `echo_alone`. Mutants
+(`./mutants.sh`, each caught): raw-ends-with-semicolon,
+raw-drops-the-rest, raw-has-a-variable, raw-in-reverse,
+subst-quotes-in-text, echo-keeps-the-newline, echo-of-null-prints-its-name,
+echo-restarts-numbering, echo-drops-the-queries, count-ignores-arguments.
 
 **Checked.** `probe/statements.sh` on a throwaway PostgreSQL with
 `log_statement = 'all'`: the statements `pg.raw` sent are, in the server's
-log, the texts given, byte for byte (`probe/statements.expected`), and
-queries with a quote, a NULL and a `;` read back (`probe/statements.out`).
+log, the texts given, byte for byte (`probe/statements.expected`),
+queries with a quote, a NULL and a `;` read back, and values echoed to the
+byte with no newline after them (a value with quotes, backslashes, `:v1`,
+`\g`, a backquote and spaces; a NULL; no row; queries before it in one
+transaction) (`probe/statements.out`).
 `probe/Conn.bend` (sample URLs, `probe/conn.expected`), `probe/Int.bend`
 (the Haskell backend's answers to path pieces).
 

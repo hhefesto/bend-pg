@@ -1,0 +1,11 @@
+--- a/Pg.bend	2026-12-09 12:56:44.107757627 -0600
++++ b/Pg.bend	2026-12-09 12:56:44.109159997 -0600
+@@ -206,7 +206,7 @@
+ 
+ # the queries, then q, whose one value psql prints as it is
+ def pg.echo(+qs: List<&2, pg.Q>, q: pg.Q) -> pg.Script:
+-  pg.echo.onto(pg.script(qs), q, pg.count(qs))
++  pg.echo.onto(pg.script(qs), q, 0n)
+ 
+ # What a script answers
+ # ---------------------

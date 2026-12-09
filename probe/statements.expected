@@ -11,3 +11,11 @@ SELECT count(*)
 SELECT 'x;y' AS "semi;colon"
 --
 COMMIT
+--
+BEGIN
+--
+INSERT INTO t VALUES ('four', 4);
+--
+SELECT string_agg(a, ',' ORDER BY b) || '!' AS r FROM t 
+--
+COMMIT

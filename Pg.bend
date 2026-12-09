@@ -170,6 +170,44 @@ def pg.raw.text(ss: List<&2, String>) -> String:
 def pg.raw(ss: List<&2, String>) -> pg.Script:
   pg.Script{pg.raw.text(ss), []}
 
+# One value, printed as it is
+# ---------------------------
+#
+# psql ends a row it prints with a newline, which a caller that sends what
+# psql printed on as it is (an HTTP body) would have to cut: a pass over all
+# of it. A query whose answer is one value (one row, its one column named
+# r) can be echoed instead: psql keeps the row (\gset, the column as the
+# variable pg_r) and prints the variable with no newline after it
+# (\echo -n). psql writes a variable's value into a backslash command's
+# argument as it is, not read again: quotes, backslashes, ":v1", "\g", a
+# backquote come out as they went in (probe/Statements.bend). A NULL value
+# prints nothing (\gset leaves its variable unset, and \if :{?pg_r} skips
+# the \echo, which would print ":pg_r"). The query must give exactly one
+# row: none or more is psql's error (status 3, nothing printed). The
+# queries before it are run as pg.script runs them, their arguments
+# numbered first (`echo_values`).
+
+# how many arguments the queries have
+def pg.count(qs: List<&2, pg.Q>) -> Nat:
+  match qs:
+    case Nil{}:
+      0n
+    case Con{pg.Q{s, args}, rest}:
+      Nat.add(List.length(&2, Maybe<&2, String>, args), pg.count(rest))
+
+# what follows a query whose value is echoed
+def pg.echo.end() -> String:
+  " \\gset pg_\n\\if :{?pg_r}\n\\echo -n :pg_r\n\\endif\n"
+
+def pg.echo.onto(s: pg.Script, q: pg.Q, +off: Nat) -> pg.Script:
+  match s q:
+    case pg.Script{text, vars} pg.Q{+sql, +args}:
+      pg.Script{text ++ pg.subst(sql, args, off) ++ pg.echo.end(), List.append(&2, String, vars, pg.vars(args, off))}
+
+# the queries, then q, whose one value psql prints as it is
+def pg.echo(+qs: List<&2, pg.Q>, q: pg.Q) -> pg.Script:
+  pg.echo.onto(pg.script(qs), q, pg.count(qs))
+
 # What a script answers
 # ---------------------
 
@@ -212,6 +250,24 @@ def pg.exec(+cfg: pg.Cfg, +one: Bool, s: pg.Script) -> IO(pg.Out):
       IO.bind(Result<&1, &1, U32 & String, U32 & (String & String)>, pg.Out,
         Process.run(pg.cfg.psql(cfg), pg.lin(pg.args(one, pg.cfg.url(cfg), vars)), text, 67108864, 30000),
         r => IO.pure(pg.Out, pg.out(r)))
+
+def pg.value.at(ok: Bool, out: String, err: String) -> Result<&2, &2, String, String>:
+  match ok:
+    case True{}:
+      Done{out}
+    case False{}:
+      Fail{err}
+
+def pg.value.of(o: pg.Out) -> Result<&2, &2, String, String>:
+  match o:
+    case pg.Out{+st, out, err}:
+      pg.value.at(U32.is_eq(st, 0), out, err)
+
+# The queries run, then q: its one value as psql printed it (pg.echo), or
+# psql's complaint. `one`: all in one transaction.
+def pg.value(+cfg: pg.Cfg, +one: Bool, +qs: List<&2, pg.Q>, q: pg.Q) -> IO(Result<&2, &2, String, String>):
+  IO.bind(pg.Out, Result<&2, &2, String, String>, pg.exec(cfg, one, pg.echo(qs, q)),
+    o => IO.pure(Result<&2, &2, String, String>, pg.value.of(o)))
 
 def pg.json.got(m: Maybe<&2, J.js.Json>) -> Result<&2, &2, String, J.js.Json>:
   match m:

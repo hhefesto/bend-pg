@@ -5,4 +5,9 @@ ok ["it's; DROP TABLE t --",null,42,"it's; DROP TABLE t --!",3]
 FAIL ERROR:  column "nope" does not exist
 LIN
 ok [[";",1],["$1",2],["\\",3]]
+status 0 q"uote 'apos' \back :v1 :'v1' :"v1" \g `echo no` ñ😀|  two  3<end>
+value <end>
+FAIL no rows returned for \gset
+
+value ;,$1,\,four!<end>
 2026-07-09T18:04:05.1234Z 2026-07-09T18:04:05Z 2026-07-09T18:04:05.000001Z

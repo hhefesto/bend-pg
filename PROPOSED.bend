@@ -28,6 +28,18 @@ law raw_vars:
 law raw_values:
   {P.pg.raw.text(["SELECT ';', '$1'", "SELECT E'\\\\n'\n  , 2"]) == "SELECT ';', '$1'\n\\g\nSELECT E'\\\\n'\n  , 2\n\\g\n" : String}
 
+# One value echoed (pg.echo): the queries before it as pg.script writes
+# them, then the query, its arguments numbered after theirs (v2 here, not
+# v1 again), a NULL the word NULL; then psql's \gset and \echo -n (no
+# newline printed after the value), skipped when the value is NULL.
+law echo_values:
+  {P.pg.echo([P.pg.Q{"SELECT $1", [Some{"a"}]}], P.pg.Q{"SELECT $1 || $2 AS r", [Some{"b"}, None{}]})
+     == P.pg.Script{"SELECT :'v1';\nSELECT :'v2' || NULL AS r \\gset pg_\n\\if :{?pg_r}\n\\echo -n :pg_r\n\\endif\n", ["-v", "v1=a", "-v", "v2=b"]} : P.pg.Script}
+
+# With no queries before it, the query alone.
+law echo_alone:
+  {P.pg.echo([], P.pg.Q{"SELECT 'x' AS r", []}) == P.pg.Script{"SELECT 'x' AS r \\gset pg_\n\\if :{?pg_r}\n\\echo -n :pg_r\n\\endif\n", []} : P.pg.Script}
+
 # Queries with placeholders: an argument becomes a psql variable, never SQL
 # text; a NULL the word NULL.
 law subst_values:

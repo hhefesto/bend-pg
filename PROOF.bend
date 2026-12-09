@@ -41,3 +41,9 @@ def Proposed.raw_values():
 
 def Proposed.subst_values():
   {==}
+
+def Proposed.echo_values():
+  {==}
+
+def Proposed.echo_alone():
+  {==}

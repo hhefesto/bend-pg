@@ -1,0 +1,11 @@
+--- a/Pg.bend	2026-12-09 12:56:44.152697835 -0600
++++ b/Pg.bend	2026-12-09 12:56:44.154160348 -0600
+@@ -193,7 +193,7 @@
+     case Nil{}:
+       0n
+     case Con{pg.Q{s, args}, rest}:
+-      Nat.add(List.length(&2, Maybe<&2, String>, args), pg.count(rest))
++      pg.count(rest)
+ 
+ # what follows a query whose value is echoed
+ def pg.echo.end() -> String:
