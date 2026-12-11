@@ -18,7 +18,7 @@
       bend = bend-frp.packages.${system}.bend;
       # the libraries this one imports (../bend-NAME/), put beside it
       deps = [ "json" "wire" "text" ];
-      modules = [ "Pg" "Conn" "Int" ];
+      modules = [ "Pg" "Conn" "Int" "Script" "Sq" "Shown" ];
       # modules over foreign (C) effects: the check names those defs, and
       # nothing else may fail
       foreign = [  ];

@@ -39,6 +39,29 @@ PGPASSFILE and keep it off psql's command line. `Int.bend` (`in.`): a 64-bit
 integer as servant and aeson read one (an id in a path), held as its digits,
 since a Bend Nat past 2^48-1 stops the program.
 
+**A transaction with branches** (`Script.bend`, `db.*`): a list of steps
+run by one psql in one transaction: statements, a row kept as psql
+variables for the statements after it (`\gset`), `\if` on one of them, and
+the script's answer (one value, printed as it is). Arguments are written
+into the script as quoted literals (every `'` doubled, under
+`standard_conforming_strings = on`), so they travel on psql's stdin and a
+text of any length is an argument like any other (a psql variable on the
+command line holds 128 KB at most).
+
+**JSON written by PostgreSQL as aeson writes it** (`Sq.bend`, `sq.*`): SQL
+text for a record (`sq.obj`: its keys in order of their names, as aeson's
+generic `toJSON` has them), a list (`sq.arr`), a UTCTime (`sq.ts`), with
+`row_to_json` and `array_to_json` (no space between items, as aeson
+writes), so a query's value is a response's body byte for byte.
+
+**A Haskell value in a column** (`Shown.bend`, `hs.*`): what persistent's
+`derivePersistField` stores (the text `show` writes of a data type's
+value), read back: a constructor and its arguments, numbers, strings with
+Haskell's escapes.
+
+Written for xpsOasis (its `server/`), whose comparison against its Haskell
+backend checks the three (`server/test/cases/*.txt`).
+
 **Laws** (`PROPOSED.bend`, proved in `PROOF.bend`; `bend PROOF.bend
 --verdict`: ALL PROOFS CHECK): `raw_append` (the text of two lists of
 statements is the first's, then the second's: none is lost, doubled or
